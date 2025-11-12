@@ -90,6 +90,9 @@ Create `.env` and add any keys you need (see API Keys section). The app loads `.
 ```bash
 streamlit run app.py
 ```
+<img width="450" height="200" alt="image" src="https://github.com/user-attachments/assets/58a562aa-bfd0-46eb-b7f1-ab44ca945aea" />
+<img width="450" height="200" alt="image" src="https://github.com/user-attachments/assets/96dff2bb-b307-452f-b862-82807874e1c6" />
+
 
 ## Project Structure
 
