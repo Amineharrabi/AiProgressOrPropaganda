@@ -1,0 +1,70 @@
+— High-level architecture (zero-cost)
+
+Data sources (free / public / open-source where possible)
+
+Financial: Yahoo Finance (via yfinance), SEC EDGAR (filings), free historical price CSVs.
+
+Social media & sentiment: Reddit (Pushshift or Reddit API), Hacker News RSS, Twitter/X historical scraping is brittle — prefer Reddit + Mastodon + LinkedIn public posts + YouTube comments + RSS feeds.
+
+News / media: Google News RSS, Media outlets RSS (WSJ may be paywalled), GDELT (global news dataset).
+
+Research & benchmarks: arXiv API, Papers With Code (PWC dataset / GitHub), Hugging Face model hub (stars/downloads), Google Scholar (manual), Semantic Scholar API.
+
+Job postings / domains / trademarks: scraping job boards (Indeed, LinkedIn — watch TOS), or use publicly available snapshots (e.g., GitHub jobs archive if exists). Domain registrations: WHOIS is rate-limited — instead track GitHub repos mentioning "AI" or new NPM/PyPI packages with "ai".
+
+VC / funding: Crunchbase is paid; alternatives: news articles, TechCrunch RSS, AngelList (limited). Use Kaggle historical funding datasets where available.
+
+Storage / DW (zero-cost)
+
+DuckDB as embedded analytical warehouse — fast, file-based, zero admin. Use Parquet files for raw staging.
+
+Optionally Postgres (local) if you want transactional DB; DuckDB is best for analytics on local.
+
+ETL / Orchestration
+
+Simple cron/taskschd + Python scripts, or use Prefect Core (free) / Dagster local.
+
+Processing & ML
+
+Python stack: pandas, numpy, scipy, scikit-learn, statsmodels, ruptures (change point), tsfresh (features), dtw-python, prophet optional.
+
+Dashboard / Viz
+
+Streamlit (local) or Apache Superset (self-hosted) or Voila if Jupyter-based. Streamlit is easiest.
+
+Version control & reproducibility
+
+Git + GitHub (free). Store small sample datasets in repo; large raw data in /data as Parquet.
+
+Compute
+
+Local laptop. Use light-weight models; avoid GPU-dependence.
+
+Deliverable
+
+Dashboard that shows both indices, divergence, alerts, backtest charts, and pattern-matching against historical bubbles.
+
+2 — Data model (star-schema) — design detail
+
+Use DuckDB and Parquet files. Main tables:
+
+Dimensions
+
+dim_time (time_id, date, week, month, unix_ts, is_business_day)
+
+dim_entity (entity_id, entity_type [company/model/tech], ticker, name, industry, tags)
+
+dim_source (source_id, source_name, source_type [reddit, news, bench, financial, job, github])
+
+Facts
+
+fact_hype_signals
+(time_id, entity_id, source_id, signal_type, metric_name, metric_value, raw_text, url)
+
+fact_reality_signals
+(time_id, entity_id, metric_name, metric_value, metric_unit, provenance)
+
+fact_indices
+(time_id, entity_id, hype_index, reality_index, divergence, confidence)
+
+Example SQL to create with DuckDB

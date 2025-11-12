@@ -1,0 +1,241 @@
+# Database Configuration
+database:
+  type: "duckdb"
+  path: "data/ai_hype_detector.duckdb"
+  backup_enabled: true
+  backup_interval: "daily"
+  max_connections: 10
+
+# Data Source Configuration
+data_sources:
+  yahoo_finance:
+    enabled: true
+    rate_limit: 2  # requests per second
+    timeout: 30
+    sources:
+      - 'NVDA'
+      - 'MSFT'
+      - 'GOOGL'
+      - 'AMZN'
+      - 'AAPL'
+      - 'META'
+      - 'TSLA'
+      - 'AMD'
+      - 'ORCL'
+      - 'TSM'
+      - 'AVGO'
+      - 'PLTR'
+      - 'ADBE'
+      - 'IBM'
+      - 'NOW'
+      - 'CRM'
+      - 'BIDU'
+      - 'ARM'
+      - 'AI'
+
+  reddit:
+    enabled: true
+    api_version: "v1"
+    rate_limit: 1
+    timeout: 30
+    subreddits:
+      - "MachineLearning"
+      - "artificial"
+      - "deeplearning"
+      - "ChatGPT"
+      - "singularity"
+    keywords:
+      - "artificial intelligence"
+      - "machine learning"
+      - "AI"
+      - "neural network"
+      - "deep learning"
+
+  hackernews:
+    enabled: true
+    feed_url: "https://hnrss.org/frontpage"
+    rate_limit: 1
+    timeout: 30
+
+  gdelt:
+    enabled: true
+    base_url: "https://api.gdeltproject.org/api/v2/doc/doc"
+    rate_limit: 1
+    timeout: 30
+
+  arxiv:
+    enabled: true
+    base_url: "http://export.arxiv.org/api/query"
+    rate_limit: 1
+    timeout: 30
+    categories:
+      - "cs.AI"
+      - "cs.LG"
+      - "cs.CV"
+      - "cs.CL"
+      - "stat.ML"
+
+  huggingface:
+    enabled: true
+    base_url: "https://huggingface.co/api"
+    rate_limit: 1
+    timeout: 30
+    model_types:
+      - "text-classification"
+      - "text-generation"
+      - "object-detection"
+      - "image-classification"
+
+  github:
+    enabled: true
+    api_url: "https://api.github.com"
+    rate_limit: 1
+    timeout: 30
+    search_queries:
+      - "ai language:python"
+      - "machine-learning language:python"
+      - "deep-learning language:python"
+      - "artificial-intelligence language:python"
+
+  google_news:
+    enabled: true
+    base_url: "https://news.google.com/rss"
+    rate_limit: 1
+    timeout: 30
+    search_terms:
+      - "artificial intelligence"
+      - "machine learning"
+      - "AI breakthrough"
+      - "ChatGPT"
+      - "GPT"
+
+# ETL Configuration
+etl:
+  batch_size: 1000
+  max_retries: 3
+  retry_delay: 60  # seconds
+  timeout: 300
+  parallel_workers: 4
+  schedule:
+    financial_data: "0 */6 * * *"      # Every 6 hours
+    social_data: "0 */2 * * *"         # Every 2 hours
+    news_data: "0 */3 * * *"           # Every 3 hours
+    research_data: "0 8 * * *"         # Daily at 8 AM
+    processing: "0 */4 * * *"          # Every 4 hours
+
+# ML Pipeline Configuration
+ml_pipeline:
+  sentiment:
+    model: "vader"
+    language: "en"
+    confidence_threshold: 0.7
+  
+  change_detection:
+    algorithm: "pelt"
+    penalty: 10
+    min_size: 3
+  
+  feature_extraction:
+    max_features: 1000
+    ngram_range: [1, 2]
+    min_df: 2
+    max_df: 0.95
+  
+  anomaly_detection:
+    method: "isolation_forest"
+    contamination: 0.1
+    random_state: 42
+
+# Index Calculation Configuration
+indices:
+  hype_index:
+    weights:
+      social_sentiment: 0.3
+      news_coverage: 0.25
+      research_activity: 0.2
+      github_activity: 0.15
+      funding_mentions: 0.1
+    normalization: "z_score"
+    time_window: 30  # days
+  
+  reality_index:
+    weights:
+      financial_performance: 0.4
+      market_adoption: 0.3
+      actual_usage: 0.2
+      technical_validation: 0.1
+    normalization: "z_score"
+    time_window: 30  # days
+  
+  divergence:
+    alert_threshold: 2.0  # standard deviations
+    lookback_period: 90   # days
+    smoothing_window: 7   # days
+
+# Dashboard Configuration
+dashboard:
+  refresh_interval: 300  # seconds
+  max_data_points: 1000
+  default_time_range: 90  # days
+  theme: "light"
+  charts:
+    type: "plotly"
+    height: 400
+    width: 800
+  alerts:
+    enabled: true
+    channels: ["dashboard", "log"]
+    thresholds:
+      hype_spike: 3.0
+      reality_drop: -1.5
+      divergence: 2.5
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/ai_hype_detector.log"
+  max_size: "10MB"
+  backup_count: 5
+  console: true
+
+# Security Configuration
+security:
+  api_key_rotation: 30  # days
+  rate_limiting:
+    enabled: true
+    window: 60  # seconds
+    max_requests: 100
+  
+  data_encryption:
+    enabled: false
+    algorithm: "AES-256"
+  
+  access_control:
+    enabled: false
+    admin_users: []
+
+# Performance Configuration
+performance:
+  cache:
+    enabled: true
+    ttl: 3600  # seconds
+    max_size: "100MB"
+  
+  database:
+    connection_pool_size: 5
+    query_timeout: 30
+    max_query_time: 60
+  
+  processing:
+    chunk_size: 10000
+    parallel_jobs: 4
+    memory_limit: "4GB"
+
+# Development Configuration
+development:
+  debug: false
+  test_mode: false
+  mock_external_apis: false
+  sample_data_size: 100
+  profile_queries: false

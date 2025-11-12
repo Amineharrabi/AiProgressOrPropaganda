@@ -1,0 +1,58 @@
+Project Goal: I am migrating my data warehouse project from DuckDB to PostgreSQL. I am moving to a two-database architecture: a "data lake" for raw, structured data and a "data warehouse" for the final, clean data.
+
+Current State:
+
+    I have an empty Postgres instance ready.
+
+    My current Python scripts (the data_sources folder) fetch data and perform transformations (like _add_derived_features) within the same extract method.
+
+    The extract method currently returns the final, clean DataFrame.
+
+Your Task: Your objective is to refactor my data_sources scripts to split this process. You must add a new step to save the raw, structured data to a Postgres "data lake" database before the cleaning and transformation steps are applied.
+
+1.  Refactor Python Data Source Connectors
+
+Please modify all the connectors with the following changes:
+
+A. Add a Reusable Postgres "Loader" Component:
+
+    Create a new utility function or a small DatabaseLoader class (whichever you think is best).
+
+    This component must use SQLAlchemy (and psycopg2) to connect to PostgreSQL.
+
+    It must have a method like save_to_db(df, table_name, db_name, if_exists='append').
+
+    Connection parameters (host, port, user, password) must be read from environment variables (e.g., PG_HOST, PG_USER, PG_PASSWORD).
+
+B. Modify the extract Method Flow: You need to "intercept" the DataFrame inside the extract method at the correct "raw" stage.
+
+    EXAMPLE to make you understand :
+     For SemanticScholarConnector:
+
+        The "raw" stage is after the data is fetched and converted to a DataFrame (df = pd.DataFrame(all_papers)) but before _add_derived_features(df) is called.
+
+        At this point, insert a call to your save_to_db method to save this "raw" DataFrame to a table named raw_semantic_scholar in the raw database (e.g., db_raw).
+
+        The method should then proceed to call _add_derived_features(df) and return the clean DataFrame.
+
+2.  Generate Raw Database SQL Schema
+
+As you identify the "raw" DataFrames in the step above, you must analyze their complete column lists and data types (.dtypes).
+
+Your second, and equally important, deliverable is to generate a schema_raw.sql file. This file must contain the exact CREATE TABLE statements to build the schema for the db_raw database.
+
+    Use the raw_{data_source} table names.
+
+    Use appropriate SQL data types (e.g., TEXT, VARCHAR, INTEGER, FLOAT, TIMESTAMP, BOOLEAN).
+
+    Pay close attention to all columns present in the raw, pre-transformation DataFrames.
+
+Deliverables
+
+    Updated scripts The full, refactored Python code for all the connectors.
+
+    (Optional) db_utils.py: The new file containing your reusable DatabaseLoader logic, if you created it separately.
+
+    schema_raw.sql: The SQL script containing the CREATE TABLE statements for the db_raw (data lake) database.
+
+    a clear path / instructions at the end to finalize this transformation
